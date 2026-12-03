@@ -410,3 +410,278 @@ footer {
         transition: none !important;
     }
 }
+
+/* =================================
+   jeoBROdey 1.1 - Visual Update
+================================= */
+
+/* CURRENT TURN */
+
+#currentTurn {
+    font-size: 25px;
+    font-weight: 800;
+    color: #ffd447;
+}
+
+.current-team-name {
+    color: #39ff88;
+    font-weight: 900;
+    text-shadow:
+        0 0 8px #39ff88,
+        0 0 18px #39ff8866;
+}
+
+.team-card.current {
+    border-color: #39ff88;
+    box-shadow: 0 0 20px #39ff8844;
+}
+
+/* CATEGORY TITLES */
+
+.board-heading {
+    font-size: clamp(18px, 2vw, 24px);
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.category-card {
+    font-weight: 900;
+    font-size: 21px;
+}
+
+/* QUESTION PANEL */
+
+.question-panel {
+    position: relative;
+    padding-top: 115px;
+}
+
+/* GOLD POINT VALUE */
+
+#questionPoints {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+    margin: 0;
+    text-align: left;
+    color: #ffd447;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.point-value {
+    position: relative;
+    display: block;
+    font-size: clamp(42px, 6vw, 68px);
+    font-weight: 900;
+    text-shadow: 0 0 18px #ffd44744;
+}
+
+.point-label {
+    display: block;
+    font-size: 14px;
+    margin-top: 7px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+/* POINT CRACKS */
+
+.point-value::after {
+    content: attr(data-value);
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    text-shadow: none;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 80'%3E%3Cg fill='none' stroke='%2308142e' stroke-width='3'%3E%3Cpath d='M15 0L28 22L18 40L36 61L27 80M28 22L46 32L39 47'/%3E%3Cpath d='M80 0L65 20L84 39L73 57L90 80M84 39L110 23L122 42'/%3E%3Cpath d='M132 0L120 23L139 48L125 80M139 48L150 35'/%3E%3C/g%3E%3C/svg%3E");
+
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    opacity: var(--crack-strength, 0);
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+}
+
+#questionPoints[data-stage="critical"]
+.point-value {
+    animation: point-shake 0.7s infinite;
+}
+
+#questionPoints[data-stage="expired"]
+.point-value {
+    opacity: 0.75;
+}
+
+@keyframes point-shake {
+    0%, 100% {
+        transform: translate(0, 0);
+    }
+    25% {
+        transform: translate(-1px, 1px);
+    }
+    75% {
+        transform: translate(1px, -1px);
+    }
+}
+
+/* QUESTION CATEGORY */
+
+#questionCategory {
+    position: absolute;
+    top: 30px;
+    right: 24px;
+    max-width: 55%;
+    margin: 0;
+    font-size: clamp(20px, 3vw, 30px);
+    color: white;
+    font-weight: 900;
+    text-align: right;
+    text-transform: uppercase;
+}
+
+/* COLORED TIMER */
+
+#timerDisplay {
+    font-size: clamp(44px, 7vw, 68px);
+    font-weight: 900;
+    transition: color 0.3s ease;
+}
+
+#timerDisplay[data-state="safe"] {
+    color: #39ff88;
+    text-shadow: 0 0 16px #39ff8844;
+}
+
+#timerDisplay[data-state="warning"] {
+    color: #ffd447;
+    text-shadow: 0 0 16px #ffd44744;
+}
+
+#timerDisplay[data-state="critical"] {
+    color: #ff354d;
+    text-shadow: 0 0 18px #ff354d66;
+}
+
+#timerDisplay[data-state="unlimited"] {
+    color: white;
+    text-shadow: none;
+}
+
+/* TIMER PROGRESS BAR */
+
+.timer-track {
+    width: 85%;
+    height: 8px;
+    margin: 10px auto 25px;
+    background: #081630;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.timer-fill {
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    transition:
+        width 0.2s linear,
+        background-color 0.3s ease;
+}
+
+/* ANSWER VERIFICATION */
+
+#answerArea > p {
+    font-weight: 800;
+    font-size: 20px;
+    margin: 24px 0 18px;
+}
+
+#awardButtons {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+.award-team {
+    min-height: 70px;
+    font-size: 20px;
+    font-weight: 900;
+    background: var(--team-color);
+
+    background: linear-gradient(
+        145deg,
+        color-mix(
+            in srgb,
+            var(--team-color) 75%,
+            #101e40
+        ),
+        #101e40
+    );
+
+    border: 2px solid var(--team-color);
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.award-team:hover {
+    box-shadow: 0 0 20px var(--team-color);
+}
+
+/* NOBODY BUTTON */
+
+#awardButtons .award-nobody {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(55%, 320px);
+    min-height: 55px;
+    margin-top: 12px;
+
+    background: linear-gradient(
+        135deg,
+        #ff1738,
+        #bd001c
+    );
+
+    border: 2px solid #ff5066;
+    color: white;
+    font-size: 19px;
+    font-weight: 900;
+    box-shadow: 0 0 18px #ff173844;
+}
+
+@media (max-width: 600px) {
+    .question-panel {
+        padding-top: 100px;
+    }
+
+    #questionPoints {
+        top: 18px;
+        left: 16px;
+    }
+
+    #questionCategory {
+        top: 22px;
+        right: 16px;
+    }
+
+    #awardButtons {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .award-team {
+        font-size: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #questionPoints .point-value {
+        animation: none !important;
+    }
+}
