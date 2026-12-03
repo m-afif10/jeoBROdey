@@ -1,1 +1,109 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jeoBROdey</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="game.js" defer></script>
+</head>
+<body>
+
+<header>
+    <div class="logo">jeo<span>BRO</span>dey</div>
+    <div class="controls">
+        <button id="languageBtn">العربية</button>
+        <button id="fullscreenBtn">⛶</button>
+        <button id="homeBtn" hidden>Exit</button>
+    </div>
+</header>
+
+<main>
+
+    <section id="home" class="screen active">
+        <div class="hero">
+            <div class="hero-logo">jeo<span>BRO</span>dey</div>
+            <p data-t="tagline">Knowledge. Strategy. Bragging rights.</p>
+            <button class="gold big" id="playBtn" data-t="play">PLAY GAME</button>
+            <button class="big" id="rulesBtn" data-t="rules">HOW TO PLAY</button>
+            <small>VERSION 1.0</small>
+        </div>
+    </section>
+
+    <section id="setup" class="screen">
+        <h1 data-t="setup">Game Setup</h1>
+
+        <div class="panel">
+            <label data-t="teams">Number of teams</label>
+            <div class="counter">
+                <button id="minusTeam">−</button>
+                <strong id="teamCount">2</strong>
+                <button id="plusTeam">+</button>
+            </div>
+
+            <div id="teamInputs"></div>
+
+            <label data-t="timer">Question timer</label>
+            <select id="timerSetting">
+                <option value="15">15s</option>
+                <option value="30" selected>30s</option>
+                <option value="60">60s</option>
+                <option value="0">∞</option>
+            </select>
+
+            <button class="gold big" id="categoryBtn" data-t="next">CONTINUE</button>
+        </div>
+    </section>
+
+    <section id="categories" class="screen">
+        <h1 data-t="choose">Choose Categories</h1>
+        <p id="categoryCount"></p>
+        <div id="categoryGrid"></div>
+        <button class="gold big" id="startBtn" data-t="start">START GAME</button>
+    </section>
+
+    <section id="board" class="screen">
+        <div id="scoreboard"></div>
+        <h2 id="currentTurn"></h2>
+        <div id="gameBoard"></div>
+    </section>
+
+    <section id="question" class="screen">
+        <div class="panel question-panel">
+            <p id="questionCategory"></p>
+            <h1 id="questionPoints"></h1>
+            <div id="timerDisplay"></div>
+            <h2 id="questionText"></h2>
+            <div id="questionMedia"></div>
+            <button class="gold big" id="revealBtn" data-t="reveal">REVEAL ANSWER</button>
+            <div id="answerArea" hidden>
+                <h2 id="answerText"></h2>
+                <p data-t="correct">Which team answered correctly?</p>
+                <div id="awardButtons"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="results" class="screen">
+        <div class="hero">
+            <div class="trophy">🏆</div>
+            <h1 data-t="winner">WINNER</h1>
+            <h2 id="winnerName"></h2>
+            <div id="finalScores"></div>
+            <button class="gold big" id="againBtn" data-t="again">PLAY AGAIN</button>
+        </div>
+    </section>
+
+</main>
+
+<dialog id="rulesDialog">
+    <h2 data-t="rules">HOW TO PLAY</h2>
+    <p id="rulesText"></p>
+    <button id="closeRules" class="gold" data-t="close">CLOSE</button>
+</dialog>
+
+<footer>jeoBROdey • 1.0</footer>
+
+</body>
+</html>
