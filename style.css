@@ -685,3 +685,194 @@ footer {
         animation: none !important;
     }
 }
+/* =================================
+   jeoBROdey 1.2 - Layout + Points Fix
+================================= */
+
+/* BOARD GRID: force equal columns */
+#gameBoard {
+    display: grid;
+    grid-template-columns: repeat(var(--board-columns, 6), minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.board-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.board-column > * {
+    width: 100%;
+}
+
+.board-heading {
+    min-height: 98px;
+    font-size: clamp(18px, 2vw, 24px);
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px 10px;
+    line-height: 1.25;
+}
+
+/* POINT TILE COLORS */
+.point-tile {
+    min-height: 65px;
+    font-size: 30px;
+    font-weight: 900;
+    border-width: 2px;
+}
+
+.point-tile.points-200 {
+    color: #cd7f32;
+    text-shadow: 0 0 10px rgba(205, 127, 50, 0.25);
+}
+
+.point-tile.points-400 {
+    color: #d9dde3;
+    text-shadow: 0 0 10px rgba(217, 221, 227, 0.25);
+}
+
+.point-tile.points-600 {
+    color: #ffd447;
+    text-shadow: 0 0 10px rgba(255, 212, 71, 0.25);
+}
+
+/* QUESTION HEADER */
+.question-panel {
+    position: relative;
+    padding-top: 120px;
+}
+
+#questionCategory {
+    position: absolute;
+    top: 28px;
+    right: 24px;
+    max-width: 52%;
+    margin: 0;
+    font-size: clamp(22px, 3vw, 34px);
+    color: white;
+    font-weight: 900;
+    text-align: right;
+    line-height: 1.2;
+}
+
+/* TOP LEFT POINT VALUE COLORS */
+#questionPoints {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+    margin: 0;
+    text-align: left;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.point-value {
+    position: relative;
+    display: block;
+    font-size: clamp(42px, 6vw, 68px);
+    font-weight: 900;
+}
+
+.point-label {
+    display: block;
+    font-size: 14px;
+    margin-top: 7px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+/* bronze / silver / gold for question points */
+#questionPoints.tier-200,
+#questionPoints.tier-200 .point-value,
+#questionPoints.tier-200 .point-label {
+    color: #cd7f32;
+}
+
+#questionPoints.tier-400,
+#questionPoints.tier-400 .point-value,
+#questionPoints.tier-400 .point-label {
+    color: #d9dde3;
+}
+
+#questionPoints.tier-600,
+#questionPoints.tier-600 .point-value,
+#questionPoints.tier-600 .point-label {
+    color: #ffd447;
+}
+
+/* ANSWER BUTTONS: centered layout */
+#awardButtons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.award-team {
+    min-width: 150px;
+    min-height: 70px;
+    padding: 0 18px;
+    font-size: 20px;
+    font-weight: 900;
+    border-radius: 14px;
+    overflow-wrap: anywhere;
+    flex: 0 1 170px;
+}
+
+#awardButtons .award-nobody {
+    flex: 0 1 280px;
+    min-height: 58px;
+    margin-top: 6px;
+    background: linear-gradient(135deg, #ff1738, #bd001c);
+    border: 2px solid #ff5066;
+    color: white;
+    font-size: 19px;
+    font-weight: 900;
+    box-shadow: 0 0 18px #ff173844;
+}
+
+/* Make "Nobody" always on its own row and centered */
+#awardButtons .award-nobody-break {
+    flex-basis: 100%;
+    height: 0;
+}
+
+/* MOBILE */
+@media (max-width: 950px) {
+    #gameBoard {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    #gameBoard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #questionCategory {
+        max-width: 50%;
+        font-size: clamp(19px, 4vw, 28px);
+        top: 22px;
+        right: 16px;
+    }
+
+    #questionPoints {
+        top: 18px;
+        left: 16px;
+    }
+
+    .award-team {
+        flex: 0 1 140px;
+        font-size: 18px;
+    }
+}
