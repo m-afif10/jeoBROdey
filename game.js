@@ -1,1 +1,566 @@
 
+const $ = id => document.getElementById(id);
+
+const translations = {
+    en: {
+        tagline: "Knowledge. Strategy. Bragging rights.",
+        play: "PLAY GAME",
+        rules: "HOW TO PLAY",
+        setup: "Game Setup",
+        teams: "Number of teams",
+        timer: "Question timer",
+        next: "CONTINUE",
+        choose: "Choose Categories",
+        start: "START GAME",
+        reveal: "REVEAL ANSWER",
+        correct: "Which team answered correctly?",
+        winner: "WINNER",
+        again: "PLAY AGAIN",
+        close: "CLOSE",
+        team: "Team",
+        turn: "Current turn",
+        points: "points",
+        none: "Nobody",
+        selected: "categories selected",
+        exit: "Exit",
+        exitConfirm: "Leave this game? Your progress will be lost.",
+        chooseAlert: "Select at least one category.",
+        timeUp: "TIME'S UP!",
+        tie: "TIE",
+        loadError: "Could not load questions. Check questions.json.",
+        instructions:
+            "Create your teams and choose categories. " +
+            "Teams take turns selecting questions worth 200, 400 or 600 points. " +
+            "Answer aloud before the timer ends. Reveal the answer, then select " +
+            "the team that answered correctly. The team with the most points wins."
+    },
+
+    ar: {
+        tagline: "معرفة. استراتيجية. تحدي.",
+        play: "ابدأ اللعب",
+        rules: "طريقة اللعب",
+        setup: "إعداد اللعبة",
+        teams: "عدد الفرق",
+        timer: "وقت السؤال",
+        next: "متابعة",
+        choose: "اختر الفئات",
+        start: "ابدأ التحدي",
+        reveal: "إظهار الإجابة",
+        correct: "أي فريق أجاب بشكل صحيح؟",
+        winner: "الفائز",
+        again: "العب مجدداً",
+        close: "إغلاق",
+        team: "الفريق",
+        turn: "دور",
+        points: "نقطة",
+        none: "لا أحد",
+        selected: "فئات مختارة",
+        exit: "خروج",
+        exitConfirm: "هل تريد الخروج؟ سيتم فقدان تقدم اللعبة.",
+        chooseAlert: "اختر فئة واحدة على الأقل.",
+        timeUp: "انتهى الوقت!",
+        tie: "تعادل",
+        loadError: "تعذر تحميل الأسئلة. تحقق من ملف الأسئلة.",
+        instructions:
+            "أنشئ الفرق واختر الفئات. تختار الفرق الأسئلة بالتناوب " +
+            "بقيمة ٢٠٠ أو ٤٠٠ أو ٦٠٠ نقطة. أجب قبل انتهاء الوقت. " +
+            "أظهر الإجابة واختر الفريق الذي أجاب بشكل صحيح. " +
+            "يفوز الفريق صاحب أعلى مجموع من النقاط."
+    }
+};
+
+let language = localStorage.getItem("jeoBROdey-language") === "ar"
+    ? "ar"
+    : "en";
+
+let teamCount = 2;
+let teams = [];
+let questionBank = [];
+let selectedCategories = [];
+let gameCategories = [];
+let turn = 0;
+let activeQuestion = null;
+let countdown = null;
+let currentScreen = "home";
+let timerSeconds = 30;
+
+const teamColors = [
+    "#4d91ff",
+    "#ff6666",
+    "#4bd69b",
+    "#ffc947",
+    "#ad83ff",
+    "#ff81c2",
+    "#38cbd6",
+    "#ff9857"
+];
+
+const t = key => translations[language][key] || key;
+const localized = value => value?.[language] || value?.en || "";
+
+function make(tag, className, text) {
+    const el = document.createElement(tag);
+
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+
+    return el;
+}
+
+function stopTimer() {
+    clearInterval(countdown);
+    countdown = null;
+}
+
+function showScreen(id) {
+    stopTimer();
+
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+
+    $(id).classList.add("active");
+    currentScreen = id;
+    $("homeBtn").hidden = id === "home";
+
+    window.scrollTo(0, 0);
+}
+
+function applyLanguage() {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    document.body.dir = document.documentElement.dir;
+
+    document.querySelectorAll("[data-t]").forEach(el => {
+        el.textContent = t(el.dataset.t);
+    });
+
+    $("languageBtn").textContent = language === "en" ? "العربية" : "English";
+    $("rulesText").textContent = t("instructions");
+    $("homeBtn").textContent = t("exit");
+
+    if (currentScreen === "setup") renderTeamInputs();
+    if (currentScreen === "categories") renderCategories();
+    if (currentScreen === "board") renderBoard();
+    if (currentScreen === "question") renderQuestionContent();
+    if (currentScreen === "results") renderResults();
+}
+
+function toggleLanguage() {
+    language = language === "en" ? "ar" : "en";
+    localStorage.setItem("jeoBROdey-language", language);
+    applyLanguage();
+}
+
+function renderTeamInputs() {
+    const oldNames = [...$("teamInputs").querySelectorAll("input")]
+        .map(input => input.value);
+
+    $("teamCount").textContent = teamCount;
+    $("teamInputs").replaceChildren();
+
+    for (let i = 0; i < teamCount; i++) {
+        const input = make("input");
+        input.type = "text";
+        input.maxLength = 30;
+        input.placeholder = `${t("team")} ${i + 1}`;
+        input.value = oldNames[i] || "";
+        input.style.borderColor = teamColors[i];
+
+        $("teamInputs").appendChild(input);
+    }
+
+    $("minusTeam").disabled = teamCount <= 2;
+    $("plusTeam").disabled = teamCount >= 8;
+}
+
+function openSetup() {
+    showScreen("setup");
+    renderTeamInputs();
+}
+
+async function openCategories() {
+    teams = [...$("teamInputs").querySelectorAll("input")]
+        .map((input, i) => ({
+            name: input.value.trim() || `${t("team")} ${i + 1}`,
+            score: 0,
+            color: teamColors[i]
+        }));
+
+    timerSeconds = Number($("timerSetting").value);
+
+    try {
+        const response = await fetch("./questions.json");
+
+        if (!response.ok) throw new Error("Question file unavailable");
+
+        const data = await response.json();
+
+        questionBank = data.categories.filter(category =>
+            Array.isArray(category.questions) &&
+            category.questions.length > 0
+        );
+
+        if (!questionBank.length) throw new Error("Empty question bank");
+
+    } catch (error) {
+        alert(t("loadError"));
+        console.error(error);
+        return;
+    }
+
+    selectedCategories = [];
+    showScreen("categories");
+    renderCategories();
+}
+
+function renderCategories() {
+    $("categoryGrid").replaceChildren();
+
+    questionBank.forEach(category => {
+        const button = make("button", "category-card");
+
+        if (selectedCategories.includes(category.id)) {
+            button.classList.add("selected");
+        }
+
+        button.append(
+            make("span", "category-icon", category.icon),
+            make("span", "", localized(category.name))
+        );
+
+        button.onclick = () => {
+            if (selectedCategories.includes(category.id)) {
+                selectedCategories = selectedCategories.filter(
+                    id => id !== category.id
+                );
+            } else {
+                selectedCategories.push(category.id);
+            }
+
+            renderCategories();
+        };
+
+        $("categoryGrid").appendChild(button);
+    });
+
+    $("categoryCount").textContent =
+        `${selectedCategories.length} ${t("selected")}`;
+
+    $("startBtn").disabled = selectedCategories.length === 0;
+}
+
+function shuffle(array) {
+    const copy = [...array];
+
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+
+    return copy;
+}
+
+function startGame() {
+    if (!selectedCategories.length) {
+        alert(t("chooseAlert"));
+        return;
+    }
+
+    teams.forEach(team => team.score = 0);
+    turn = 0;
+    activeQuestion = null;
+
+    gameCategories = questionBank
+        .filter(category => selectedCategories.includes(category.id))
+        .map(category => {
+            const questions = [200, 400, 600].flatMap(points =>
+                shuffle(category.questions.filter(q => q.points === points))
+                    .slice(0, 2)
+                    .map(q => ({
+                        ...q,
+                        used: false
+                    }))
+            );
+
+            return { ...category, questions };
+        });
+
+    showScreen("board");
+    renderBoard();
+}
+
+function renderBoard() {
+    $("scoreboard").replaceChildren();
+
+    teams.forEach((team, i) => {
+        const card = make(
+            "div",
+            "team-card" + (turn === i ? " current" : "")
+        );
+
+        const name = make("strong", "", team.name);
+        name.style.color = team.color;
+
+        card.append(
+            name,
+            make("span", "team-score", team.score)
+        );
+
+        $("scoreboard").appendChild(card);
+    });
+
+    $("currentTurn").textContent =
+        `${t("turn")}: ${teams[turn].name}`;
+
+    $("gameBoard").replaceChildren();
+
+    gameCategories.forEach(category => {
+        const column = make("div", "board-column");
+
+        column.appendChild(
+            make(
+                "div",
+                "board-heading",
+                `${category.icon} ${localized(category.name)}`
+            )
+        );
+
+        category.questions.forEach(question => {
+            const button = make(
+                "button",
+                "point-tile" + (question.used ? " used" : ""),
+                question.used ? "✓" : question.points
+            );
+
+            button.disabled = question.used;
+
+            button.onclick = () => openQuestion(category, question);
+
+            column.appendChild(button);
+        });
+
+        $("gameBoard").appendChild(column);
+    });
+}
+
+function openQuestion(category, question) {
+    if (question.used) return;
+
+    activeQuestion = {
+        category,
+        question,
+        revealed: false
+    };
+
+    showScreen("question");
+
+    $("answerArea").hidden = true;
+    $("revealBtn").hidden = false;
+
+    renderQuestionContent();
+    startTimer();
+}
+
+function renderQuestionContent() {
+    if (!activeQuestion) return;
+
+    const { category, question } = activeQuestion;
+
+    $("questionCategory").textContent = localized(category.name);
+    $("questionPoints").textContent = `${question.points} ${t("points")}`;
+    $("questionText").textContent = localized(question.question);
+    $("answerText").textContent = localized(question.answer);
+
+    $("questionMedia").replaceChildren();
+
+    if (question.media) {
+        const tag = {
+            image: "img",
+            audio: "audio",
+            video: "video"
+        }[question.type];
+
+        if (tag) {
+            const media = make(tag);
+
+            media.src = question.media;
+
+            if (tag === "img") {
+                media.alt = localized(question.question);
+            } else {
+                media.controls = true;
+                media.preload = "metadata";
+            }
+
+            $("questionMedia").appendChild(media);
+        }
+    }
+
+    if (activeQuestion.revealed) renderAwardButtons();
+}
+
+function startTimer() {
+    stopTimer();
+
+    if (timerSeconds === 0) {
+        $("timerDisplay").textContent = "∞";
+        return;
+    }
+
+    const deadline = Date.now() + timerSeconds * 1000;
+
+    function update() {
+        const remaining = Math.max(
+            0,
+            Math.ceil((deadline - Date.now()) / 1000)
+        );
+
+        $("timerDisplay").textContent =
+            remaining > 0 ? remaining : t("timeUp");
+
+        if (remaining === 0) stopTimer();
+    }
+
+    update();
+    countdown = setInterval(update, 200);
+}
+
+function revealAnswer() {
+    if (!activeQuestion || activeQuestion.revealed) return;
+
+    stopTimer();
+
+    activeQuestion.revealed = true;
+    $("revealBtn").hidden = true;
+    $("answerArea").hidden = false;
+
+    $("questionMedia").querySelectorAll("audio, video").forEach(media => {
+        media.pause();
+    });
+
+    renderAwardButtons();
+}
+
+function renderAwardButtons() {
+    $("awardButtons").replaceChildren();
+
+    teams.forEach((team, i) => {
+        const button = make("button", "", team.name);
+        button.style.borderColor = team.color;
+        button.onclick = () => awardPoints(i);
+
+        $("awardButtons").appendChild(button);
+    });
+
+    const nobody = make("button", "", t("none"));
+    nobody.onclick = () => awardPoints(-1);
+
+    $("awardButtons").appendChild(nobody);
+}
+
+function awardPoints(teamIndex) {
+    if (!activeQuestion || !activeQuestion.revealed) return;
+
+    const question = activeQuestion.question;
+
+    if (question.used) return;
+
+    if (teamIndex >= 0 && teams[teamIndex]) {
+        teams[teamIndex].score += question.points;
+    }
+
+    question.used = true;
+    activeQuestion = null;
+    $("questionMedia").replaceChildren();
+
+    turn = (turn + 1) % teams.length;
+
+    const finished = gameCategories.every(category =>
+        category.questions.every(question => question.used)
+    );
+
+    if (finished) {
+        showScreen("results");
+        renderResults();
+    } else {
+        showScreen("board");
+        renderBoard();
+    }
+}
+
+function renderResults() {
+    const ranked = [...teams].sort((a, b) => b.score - a.score);
+
+    const winners = ranked.filter(team =>
+        team.score === ranked[0].score
+    );
+
+    $("winnerName").textContent = winners.length > 1
+        ? `${t("tie")}: ${winners.map(team => team.name).join(" & ")}`
+        : winners[0].name;
+
+    $("finalScores").replaceChildren();
+
+    ranked.forEach((team, i) => {
+        const row = make("div", "result-row");
+
+        row.append(
+            make("strong", "", `${i + 1}. ${team.name}`),
+            make("strong", "", `${team.score} ${t("points")}`)
+        );
+
+        $("finalScores").appendChild(row);
+    });
+}
+
+function exitGame() {
+    if (["board", "question"].includes(currentScreen)) {
+        if (!confirm(t("exitConfirm"))) return;
+    }
+
+    activeQuestion = null;
+    $("questionMedia").replaceChildren();
+
+    showScreen("home");
+}
+
+async function toggleFullscreen() {
+    try {
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+        } else if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+        }
+    } catch (error) {
+        console.warn("Fullscreen unavailable", error);
+    }
+}
+
+$("playBtn").onclick = openSetup;
+$("categoryBtn").onclick = openCategories;
+$("startBtn").onclick = startGame;
+$("revealBtn").onclick = revealAnswer;
+$("againBtn").onclick = openSetup;
+$("homeBtn").onclick = exitGame;
+$("languageBtn").onclick = toggleLanguage;
+$("fullscreenBtn").onclick = toggleFullscreen;
+
+$("plusTeam").onclick = () => {
+    if (teamCount < 8) {
+        teamCount++;
+        renderTeamInputs();
+    }
+};
+
+$("minusTeam").onclick = () => {
+    if (teamCount > 2) {
+        teamCount--;
+        renderTeamInputs();
+    }
+};
+
+$("rulesBtn").onclick = () => $("rulesDialog").showModal();
+$("closeRules").onclick = () => $("rulesDialog").close();
+
+applyLanguage();
