@@ -564,3 +564,273 @@ $("rulesBtn").onclick = () => $("rulesDialog").showModal();
 $("closeRules").onclick = () => $("rulesDialog").close();
 
 applyLanguage();
+
+/* =================================
+   jeoBROdey 1.1 - Visual Update
+================================= */
+
+/* IMPROVED GAME BOARD */
+
+const originalRenderBoard = renderBoard;
+
+renderBoard = function () {
+    originalRenderBoard();
+
+    const turnDisplay = $("currentTurn");
+
+    const teamName = document.createElement("span");
+
+    teamName.className = "current-team-name";
+    teamName.textContent = teams[turn].name;
+
+    turnDisplay.replaceChildren(
+        document.createTextNode(t("turn") + ": "),
+        teamName
+    );
+};
+
+
+/* IMPROVED QUESTION HEADER */
+
+const originalRenderQuestion =
+    renderQuestionContent;
+
+renderQuestionContent = function () {
+
+    originalRenderQuestion();
+
+    if (!activeQuestion) return;
+
+    const points =
+        activeQuestion.question.points;
+
+    const pointContainer =
+        $("questionPoints");
+
+    const pointValue =
+        document.createElement("span");
+
+    pointValue.className = "point-value";
+    pointValue.textContent = points;
+    pointValue.dataset.value = points;
+
+    const pointLabel =
+        document.createElement("span");
+
+    pointLabel.className = "point-label";
+    pointLabel.textContent = t("points");
+
+    pointContainer.replaceChildren(
+        pointValue,
+        pointLabel
+    );
+};
+
+
+/* CREATE TIMER PROGRESS BAR */
+
+function getTimerBar() {
+
+    let track = $("timerTrack");
+
+    if (!track) {
+
+        track = document.createElement("div");
+        track.id = "timerTrack";
+        track.className = "timer-track";
+
+        const fill =
+            document.createElement("div");
+
+        fill.id = "timerFill";
+        fill.className = "timer-fill";
+
+        track.appendChild(fill);
+
+        $("timerDisplay").after(track);
+    }
+
+    return track;
+}
+
+
+/* IMPROVED TIMER */
+
+startTimer = function () {
+
+    stopTimer();
+
+    const timer = $("timerDisplay");
+    const points = $("questionPoints");
+
+    const track = getTimerBar();
+    const fill = $("timerFill");
+
+    points.dataset.stage = "safe";
+
+    points.style.setProperty(
+        "--crack-strength",
+        "0"
+    );
+
+    /* UNLIMITED TIME */
+
+    if (timerSeconds === 0) {
+
+        timer.textContent = "∞";
+
+        timer.dataset.state = "unlimited";
+
+        track.hidden = true;
+
+        return;
+    }
+
+    track.hidden = false;
+
+    const totalTime = timerSeconds * 1000;
+
+    const deadline = Date.now() + totalTime;
+
+    function update() {
+
+        const timeLeft = Math.max(
+            0,
+            deadline - Date.now()
+        );
+
+        const percentage =
+            (timeLeft / totalTime) * 100;
+
+        const seconds =
+            Math.ceil(timeLeft / 1000);
+
+        let color;
+        let state;
+        let crackStrength;
+
+        /* GREEN: 100% - 60% */
+
+        if (percentage >= 60) {
+
+            state = "safe";
+            color = "#39ff88";
+            crackStrength = 0;
+
+        /* YELLOW: BELOW 60% - 15% */
+
+        } else if (percentage >= 15) {
+
+            state = "warning";
+            color = "#ffd447";
+
+            crackStrength =
+                ((60 - percentage) / 45) * 0.65;
+
+        /* RED: BELOW 15% */
+
+        } else {
+
+            state = "critical";
+            color = "#ff354d";
+
+            crackStrength =
+                0.65 +
+                ((15 - percentage) / 15) * 0.35;
+        }
+
+        timer.dataset.state = state;
+        points.dataset.stage = state;
+
+        points.style.setProperty(
+            "--crack-strength",
+            String(crackStrength)
+        );
+
+        timer.textContent =
+            seconds > 0
+                ? seconds
+                : t("timeUp");
+
+        fill.style.width =
+            percentage + "%";
+
+        fill.style.backgroundColor = color;
+
+        if (timeLeft <= 0) {
+
+            points.dataset.stage = "expired";
+
+            stopTimer();
+        }
+    }
+
+    update();
+
+    countdown = setInterval(update, 100);
+};
+
+
+/* STOP SHAKING WHEN ANSWER IS REVEALED */
+
+const originalRevealAnswer = revealAnswer;
+
+revealAnswer = function () {
+
+    originalRevealAnswer();
+
+    const points = $("questionPoints");
+
+    if (points.dataset.stage === "critical") {
+
+        points.dataset.stage = "revealed";
+    }
+};
+
+$("revealBtn").onclick = revealAnswer;
+
+
+/* IMPROVED TEAM AWARD BUTTONS */
+
+renderAwardButtons = function () {
+
+    const container = $("awardButtons");
+
+    container.replaceChildren();
+
+    teams.forEach((team, i) => {
+
+        const button =
+            document.createElement("button");
+
+        button.className = "award-team";
+
+        button.textContent = team.name;
+
+        button.style.setProperty(
+            "--team-color",
+            team.color
+        );
+
+        button.onclick = () => {
+            awardPoints(i);
+        };
+
+        container.appendChild(button);
+    });
+
+    /* NOBODY BUTTON */
+
+    const nobody =
+        document.createElement("button");
+
+    nobody.className = "award-nobody";
+
+    nobody.textContent = t("none");
+
+    nobody.onclick = () => {
+        awardPoints(-1);
+    };
+
+    container.appendChild(nobody);
+};
