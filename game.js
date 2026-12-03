@@ -834,3 +834,107 @@ renderAwardButtons = function () {
 
     container.appendChild(nobody);
 };
+/* =================================
+   jeoBROdey 1.2 - Layout + Points Fix
+================================= */
+
+/* ---------- BOARD RENDER FIX ---------- */
+
+const previousRenderBoardFix = renderBoard;
+
+renderBoard = function () {
+    previousRenderBoardFix();
+
+    /* force equal number of board columns */
+    $("gameBoard").style.setProperty(
+        "--board-columns",
+        String(gameCategories.length || 6)
+    );
+
+    /* fix current turn styling */
+    const turnDisplay = $("currentTurn");
+    const teamName = document.createElement("span");
+    teamName.className = "current-team-name";
+    teamName.textContent = teams[turn].name;
+
+    turnDisplay.replaceChildren(
+        document.createTextNode(t("turn") + ": "),
+        teamName
+    );
+
+    /* make point tiles color-coded */
+    [...document.querySelectorAll(".point-tile")].forEach((tile, index) => {
+        const text = tile.textContent.trim();
+
+        tile.classList.remove("points-200", "points-400", "points-600");
+
+        if (text === "200") tile.classList.add("points-200");
+        if (text === "400") tile.classList.add("points-400");
+        if (text === "600") tile.classList.add("points-600");
+    });
+};
+
+/* ---------- QUESTION HEADER FIX ---------- */
+
+const previousRenderQuestionFix = renderQuestionContent;
+
+renderQuestionContent = function () {
+    previousRenderQuestionFix();
+
+    if (!activeQuestion) return;
+
+    const { category, question } = activeQuestion;
+    const points = question.points;
+
+    /* top-right category with emoji */
+    $("questionCategory").textContent =
+        `${category.icon || ""} ${localized(category.name)}`.trim();
+
+    /* top-left point display */
+    const pointContainer = $("questionPoints");
+    pointContainer.classList.remove("tier-200", "tier-400", "tier-600");
+
+    if (points === 200) pointContainer.classList.add("tier-200");
+    if (points === 400) pointContainer.classList.add("tier-400");
+    if (points === 600) pointContainer.classList.add("tier-600");
+
+    const pointValue = document.createElement("span");
+    pointValue.className = "point-value";
+    pointValue.textContent = points;
+    pointValue.dataset.value = points;
+
+    const pointLabel = document.createElement("span");
+    pointLabel.className = "point-label";
+    pointLabel.textContent = t("points");
+
+    pointContainer.replaceChildren(pointValue, pointLabel);
+};
+
+/* ---------- TEAM BUTTON LAYOUT FIX ---------- */
+
+renderAwardButtons = function () {
+    const container = $("awardButtons");
+    container.replaceChildren();
+
+    teams.forEach((team, i) => {
+        const button = document.createElement("button");
+        button.className = "award-team";
+        button.textContent = team.name;
+        button.style.setProperty("--team-color", team.color);
+
+        button.onclick = () => awardPoints(i);
+        container.appendChild(button);
+    });
+
+    /* force Nobody onto its own centered row */
+    const breakEl = document.createElement("div");
+    breakEl.className = "award-nobody-break";
+    container.appendChild(breakEl);
+
+    const nobody = document.createElement("button");
+    nobody.className = "award-nobody";
+    nobody.textContent = t("none");
+    nobody.onclick = () => awardPoints(-1);
+
+    container.appendChild(nobody);
+};
