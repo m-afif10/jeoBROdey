@@ -876,3 +876,272 @@ footer {
         font-size: 18px;
     }
 }
+/* =================================
+   jeoBROdey 1.3 - Metallic Shine Upgrade
+================================= */
+
+/* ---------- METALLIC COLOR TOKENS ---------- */
+:root {
+    --bronze-main: #cd7f32;
+    --bronze-bright: #f3bb77;
+    --bronze-dark: #8f5420;
+    --bronze-glow: rgba(205, 127, 50, 0.55);
+
+    --silver-main: #dfe5ec;
+    --silver-bright: #ffffff;
+    --silver-dark: #8f99a8;
+    --silver-glow: rgba(223, 229, 236, 0.6);
+
+    --gold-main: #ffd447;
+    --gold-bright: #fff2a6;
+    --gold-dark: #c99612;
+    --gold-glow: rgba(255, 212, 71, 0.62);
+}
+
+/* ---------- SHARED METALLIC EFFECT ---------- */
+.point-tile.points-200,
+.point-tile.points-400,
+.point-tile.points-600,
+#questionPoints.tier-200 .point-value,
+#questionPoints.tier-400 .point-value,
+#questionPoints.tier-600 .point-value,
+#questionPoints.tier-200 .point-label,
+#questionPoints.tier-400 .point-label,
+#questionPoints.tier-600 .point-label {
+    position: relative;
+    isolation: isolate;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    animation: metallicPulse 2.8s ease-in-out infinite;
+}
+
+/* shimmer sweep */
+.point-tile.points-200::after,
+.point-tile.points-400::after,
+.point-tile.points-600::after,
+#questionPoints .point-value::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+        linear-gradient(
+            115deg,
+            transparent 0%,
+            transparent 35%,
+            rgba(255,255,255,0.08) 42%,
+            rgba(255,255,255,0.38) 50%,
+            rgba(255,255,255,0.08) 58%,
+            transparent 65%,
+            transparent 100%
+        );
+    transform: translateX(-160%);
+    animation: metallicShine 3.8s linear infinite;
+    mix-blend-mode: screen;
+    z-index: 2;
+}
+
+/* stronger aura */
+.point-tile.points-200,
+.point-tile.points-400,
+.point-tile.points-600 {
+    overflow: hidden;
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.08),
+        0 0 0 1px rgba(255,255,255,0.04);
+}
+
+/* ---------- BRONZE ---------- */
+.point-tile.points-200,
+#questionPoints.tier-200 .point-value,
+#questionPoints.tier-200 .point-label {
+    color: var(--bronze-main);
+    text-shadow:
+        0 0 8px rgba(243, 187, 119, 0.28),
+        0 0 18px rgba(205, 127, 50, 0.38),
+        0 0 32px rgba(205, 127, 50, 0.28);
+}
+
+.point-tile.points-200,
+#questionPoints.tier-200 .point-value {
+    background-image:
+        linear-gradient(
+            180deg,
+            var(--bronze-bright) 0%,
+            #e6a15b 18%,
+            var(--bronze-main) 42%,
+            var(--bronze-dark) 72%,
+            #f0b16f 100%
+        );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 8px var(--bronze-glow))
+            drop-shadow(0 0 18px rgba(205, 127, 50, 0.38));
+}
+
+/* ---------- SILVER ---------- */
+.point-tile.points-400,
+#questionPoints.tier-400 .point-value,
+#questionPoints.tier-400 .point-label {
+    color: var(--silver-main);
+    text-shadow:
+        0 0 10px rgba(255,255,255,0.25),
+        0 0 20px rgba(223, 229, 236, 0.42),
+        0 0 34px rgba(223, 229, 236, 0.22);
+}
+
+.point-tile.points-400,
+#questionPoints.tier-400 .point-value {
+    background-image:
+        linear-gradient(
+            180deg,
+            #ffffff 0%,
+            #f6f8fb 14%,
+            #dfe5ec 35%,
+            #aab3c0 62%,
+            #ffffff 100%
+        );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 10px var(--silver-glow))
+            drop-shadow(0 0 22px rgba(223, 229, 236, 0.32));
+}
+
+/* ---------- GOLD ---------- */
+.point-tile.points-600,
+#questionPoints.tier-600 .point-value,
+#questionPoints.tier-600 .point-label {
+    color: var(--gold-main);
+    text-shadow:
+        0 0 10px rgba(255, 242, 166, 0.32),
+        0 0 24px rgba(255, 212, 71, 0.45),
+        0 0 38px rgba(255, 212, 71, 0.30);
+}
+
+.point-tile.points-600,
+#questionPoints.tier-600 .point-value {
+    background-image:
+        linear-gradient(
+            180deg,
+            #fff7bf 0%,
+            #ffe98e 14%,
+            #ffd447 36%,
+            #d8a319 68%,
+            #fff0a0 100%
+        );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 10px var(--gold-glow))
+            drop-shadow(0 0 24px rgba(255, 212, 71, 0.38));
+}
+
+/* ---------- TOP-LEFT POINT CONTAINER EXTRA AURA ---------- */
+#questionPoints.tier-200,
+#questionPoints.tier-400,
+#questionPoints.tier-600 {
+    position: absolute;
+    border-radius: 14px;
+    padding: 2px 4px;
+}
+
+#questionPoints.tier-200 {
+    box-shadow:
+        0 0 16px rgba(205, 127, 50, 0.12),
+        0 0 38px rgba(205, 127, 50, 0.10);
+}
+
+#questionPoints.tier-400 {
+    box-shadow:
+        0 0 18px rgba(223, 229, 236, 0.14),
+        0 0 42px rgba(223, 229, 236, 0.11);
+}
+
+#questionPoints.tier-600 {
+    box-shadow:
+        0 0 18px rgba(255, 212, 71, 0.16),
+        0 0 44px rgba(255, 212, 71, 0.12);
+}
+
+/* ---------- OPTIONAL: make the active turn greener and more beam-like ---------- */
+.current-team-name {
+    color: #4dff9c;
+    text-shadow:
+        0 0 6px #4dff9c,
+        0 0 16px rgba(77,255,156,0.80),
+        0 0 34px rgba(77,255,156,0.55),
+        0 0 54px rgba(77,255,156,0.25);
+    animation: currentTurnPulse 2.2s ease-in-out infinite;
+}
+
+.team-card.current {
+    border-color: #4dff9c;
+    box-shadow:
+        0 0 10px rgba(77,255,156,0.35),
+        0 0 22px rgba(77,255,156,0.28),
+        0 0 50px rgba(77,255,156,0.16);
+}
+
+/* ---------- ANIMATIONS ---------- */
+@keyframes metallicShine {
+    0% {
+        transform: translateX(-160%);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    45% {
+        opacity: 1;
+    }
+    60% {
+        transform: translateX(160%);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(160%);
+        opacity: 0;
+    }
+}
+
+@keyframes metallicPulse {
+    0%, 100% {
+        filter: brightness(1) saturate(1);
+    }
+    50% {
+        filter: brightness(1.08) saturate(1.08);
+    }
+}
+
+@keyframes currentTurnPulse {
+    0%, 100% {
+        filter: brightness(1);
+    }
+    50% {
+        filter: brightness(1.12);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .point-tile.points-200,
+    .point-tile.points-400,
+    .point-tile.points-600,
+    #questionPoints.tier-200 .point-value,
+    #questionPoints.tier-400 .point-value,
+    #questionPoints.tier-600 .point-value,
+    .current-team-name {
+        animation: none !important;
+    }
+
+    .point-tile.points-200::after,
+    .point-tile.points-400::after,
+    .point-tile.points-600::after,
+    #questionPoints .point-value::before {
+        animation: none !important;
+        opacity: 0.25;
+        transform: none;
+    }
+}
