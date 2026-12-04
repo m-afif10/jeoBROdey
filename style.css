@@ -127,3 +127,34 @@ main{padding:14px}
     animation: none !important;
     background-position: 50% 0;
 }
+
+/* PERMANENT STATIC METALLIC EFFECT */
+
+.metal-ink {
+    animation: none !important;
+    transition: none !important;
+    background-size: 100% 100% !important;
+    background-position: center !important;
+}
+
+.metal-number,
+.point-tile,
+.point-value,
+.point-label {
+    animation: none !important;
+}
+
+/* Remove moving light sweeps */
+
+.point-tile::before,
+.point-tile::after,
+#questionPoints .point-value::before {
+    animation: none !important;
+    content: none !important;
+}
+
+/* Preserve critical timer shaking */
+
+.critical #pointValue {
+    animation: shake 0.65s infinite !important;
+}
