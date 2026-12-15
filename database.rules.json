@@ -1,0 +1,104 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "party50": {
+      "$code": {
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && $code.matches(/^[0-9][0-9][0-9][0-9][0-9][0-9]$/) && ((!data.exists() && newData.child('owner').val() == auth.uid && newData.child('open').val() == true && newData.child('ended').val() == false && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= now + 21660000) || (data.child('owner').val() == auth.uid && newData.child('owner').val() == auth.uid && newData.child('expiresAt').val() <= data.child('expiresAt').val()))",
+          ".validate": "newData.hasChildren(['owner','createdAt','expiresAt','open','ended'])",
+          "owner": {
+            ".validate": "newData.isString()"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "expiresAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "open": {
+            ".validate": "newData.isBoolean()"
+          },
+          "ended": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "members": {
+          ".read": "auth != null && root.child('party50/'+$code+'/meta/owner').val() == auth.uid",
+          "$uid": {
+            ".read": "(auth != null && root.child('party50/'+$code+'/meta/owner').val() == auth.uid) || (auth != null && auth.uid == $uid)",
+            ".write": "(auth != null && auth.uid == $uid) && root.child('party50/'+$code+'/meta/expiresAt').val() > now && root.child('party50/'+$code+'/meta/ended').val() == false && root.child('party50/'+$code+'/assignments/'+$uid+'/allowed').val() != false && (data.exists() || root.child('party50/'+$code+'/meta/open').val() == true) && newData.exists()",
+            ".validate": "newData.hasChildren(['name','ready','online','joinedAt'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32 && (!data.exists() || data.val() == newData.val())"
+            },
+            "ready": {
+              ".validate": "newData.isBoolean()"
+            },
+            "online": {
+              ".validate": "newData.isBoolean()"
+            },
+            "joinedAt": {
+              ".validate": "newData.isNumber() && (!data.exists() || newData.val() == data.val())"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "assignments": {
+          ".read": "auth != null && root.child('party50/'+$code+'/meta/owner').val() == auth.uid",
+          ".write": "auth != null && root.child('party50/'+$code+'/meta/owner').val() == auth.uid",
+          "$uid": {
+            ".read": "(auth != null && root.child('party50/'+$code+'/meta/owner').val() == auth.uid) || (auth != null && auth.uid == $uid)",
+            ".validate": "newData.hasChildren(['team','captain','allowed'])",
+            "team": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 == 0"
+            },
+            "captain": {
+              ".validate": "newData.isBoolean()"
+            },
+            "allowed": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "state": {
+          ".read": "(auth != null && root.child('party50/'+$code+'/meta/owner').val() == auth.uid) || (auth != null && root.child('party50/'+$code+'/members/'+auth.uid).exists() && root.child('party50/'+$code+'/assignments/'+auth.uid+'/allowed').val() != false && root.child('party50/'+$code+'/meta/expiresAt').val() > now && root.child('party50/'+$code+'/meta/ended').val() == false)",
+          ".write": "auth != null && root.child('party50/'+$code+'/meta/owner').val() == auth.uid",
+          ".validate": "newData.hasChildren(['phase','round','open','deadline','updatedAt'])"
+        },
+        "votes": {
+          ".read": "auth != null && root.child('party50/'+$code+'/meta/owner').val() == auth.uid",
+          "$round": {
+            "$uid": {
+              ".read": "(auth != null && root.child('party50/'+$code+'/meta/owner').val() == auth.uid) || (auth != null && auth.uid == $uid)",
+              ".write": "(auth != null && auth.uid == $uid) && root.child('party50/'+$code+'/meta/expiresAt').val() > now && root.child('party50/'+$code+'/meta/ended').val() == false && root.child('party50/'+$code+'/members/'+auth.uid).exists() && root.child('party50/'+$code+'/assignments/'+auth.uid+'/allowed').val() == true && !data.exists() && newData.exists() && root.child('party50/'+$code+'/state/open').val() == true && root.child('party50/'+$code+'/state/round').val() == $round && (root.child('party50/'+$code+'/state/deadline').val() == 0 || root.child('party50/'+$code+'/state/deadline').val() > now)",
+              ".validate": "newData.hasChildren(['kind','value','at']) && root.child('party50/'+$code+'/state/eligibleMap/t'+root.child('party50/'+$code+'/assignments/'+$uid+'/team').val()).val() == true",
+              "kind": {
+                ".validate": "newData.isString() && newData.val() == root.child('party50/'+$code+'/state/kind').val()"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() >= now - 1000 && newData.val() <= now + 1000"
+              },
+              "value": {
+                ".validate": "(root.child('party50/'+$code+'/state/kind').val() == 'mcq' && newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() % 1 == 0 && root.child('party50/'+$code+'/state/choices/'+newData.val()+'/disabled').val() == false) || (root.child('party50/'+$code+'/state/kind').val() == 'buzzer' && newData.val() == 1) || (root.child('party50/'+$code+'/state/kind').val() == 'number' && newData.isNumber() && newData.val() >= -1000000000000000 && newData.val() <= 1000000000000000) || (root.child('party50/'+$code+'/state/kind').val() == 'order' && newData.isString() && newData.val().length <= 64 && newData.val().matches(/^[0-9,]+$/))"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        ".write": "(auth != null && root.child('party50/'+$code+'/meta/owner').val() == auth.uid) && !newData.exists()"
+      }
+    }
+  }
+}
